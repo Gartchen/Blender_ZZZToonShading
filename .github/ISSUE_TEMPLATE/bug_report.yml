@@ -1,0 +1,56 @@
+name: Bug Report
+description: Report a rendering issue, crash, or UI bug in ZZZ Toon
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do **not** attach copyrighted game assets (`.fbx`, game textures, `.anim`, `FrameAnalysis` dumps, or `.blend` files containing game models). Screenshots, logs and slot inspector reports are welcome.
+  - type: input
+    id: blender_version
+    attributes:
+      label: Blender version & OS
+      placeholder: "e.g. Blender 5.3.0, Windows 11 x64"
+    validations:
+      required: true
+  - type: input
+    id: addon_version
+    attributes:
+      label: ZZZ Toon version
+      placeholder: "e.g. v0.53.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: workflow
+    attributes:
+      label: Workflow / Character
+      options:
+        - Remielle (preset)
+        - Velina (preset)
+        - Vivian (preset)
+        - Generic (other outfit)
+    validations:
+      required: true
+  - type: dropdown
+    id: inputs_tier
+    attributes:
+      label: Inputs supplied
+      options:
+        - Base inputs only (FBX + idle + textures)
+        - Base inputs + Material JSON / UV FBX
+        - Full reference inputs / FrameAnalysis capture
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the expected vs. actual behavior and steps to reproduce.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output / error message
+      render: text

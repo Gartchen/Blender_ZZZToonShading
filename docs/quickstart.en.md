@@ -1,45 +1,74 @@
-# Get your first outfit on screen
+# Your First Character Preview
 
-[简体中文](quickstart.zh-CN.md) · [Project overview](../README.md)
+[简体中文](quickstart.zh-CN.md) · [Project Overview](../README.md) · [Asset Checklist](asset-checklist.en.md)
 
-Watch a character play their idle animation against a scrolling background, like the outfit screen in the game. Drag to turn the character around, or zoom in to see their face.
+Want to inspect a character in Blender just like *Zenless Zone Zero*’s outfit preview screen? Point **Auto-fill from folder…** at your character files and click **Build and open preview**.
 
-Find your character in the checklist. Each row gives the filename and the field where it goes. Start with the base files, then check the extras if you want to match the reference build. [Complete asset checklist](asset-checklist.en.md)
+![4-step quickstart workflow and fullscreen preview shortcuts](media/quickstart-guide-en.jpg)
 
-## Where should I start?
+## Which mode should I pick first?
 
-| I want to… | Choose | Files I need |
-| --- | --- | --- |
-| View an outfit for Remielle, Velina or Vivian | Choose the character's name. The colors, lights and camera are set up for you. | The model, textures and idle animation for that outfit |
-| See which part of a model uses an image | Choose **Generic**. Use this for Miyabi too. | Just the model to get started |
+| Goal | Select in ZZZ Toon | What you need |
+| :--- | :--- | :--- |
+| Preview **Remielle, Velina, or Vivian**’s verified outfit | Pick the character name directly (calibrated lighting, framing & bone fixes). | Matching FBX, base textures & idle `.anim` ([Asset checklist](asset-checklist.en.md)) |
+| Inspect material slots on any FBX / preview shared shading | Pick **Generic** (tested with Miyabi’s default outfit). | Just an FBX is enough for 3D slot highlighting |
 
-You supply the character files for both the add-on and the starter scenes. A **texture** is an image used on a model. An **idle animation** is the short move a character plays while standing still, like breathing or swaying.
+> Neither the add-on nor the [starter projects](../examples) include copyrighted game assets. You supply your own exported FBX, textures and idle animation.
 
-## Install the add-on
+---
 
-1. Download **zzz_toon-0.52.1.zip** and leave it zipped. We tested it on Windows with Blender 5.3.0. [Get the ZIP](https://github.com/Gartchen/Blender_ZZZToonShading/releases/download/v0.52.1/zzz_toon-0.52.1.zip)
-2. Open Blender and go to **Edit → Preferences → Add-ons**. Open the menu at the top right, choose **Install from Disk** and pick the ZIP.
-3. Find **ZZZ Toon** and make sure it is enabled. If you already had it installed, restart Blender after the update.
-4. Move your mouse over the **3D Viewport**, where you see the model. Press **N** to open the sidebar. Select **ZZZ Toon → English**.
+## Step 1: Install in Blender 5.3+
 
-## View your first outfit
+1. Download `zzz_toon-*.zip` from [Releases](https://github.com/Gartchen/Blender_ZZZToonShading/releases/latest) — **do not unzip**.
+2. **Recommended (drag & drop):** Drag the ZIP directly onto the Blender 5.3 window (`blender_manifest.toml` is bundled).  
+   *Legacy method:* Go to **Edit → Preferences → Add-ons → Install from Disk…**, pick the ZIP, and enable **ZZZ Toon**. Restart Blender when upgrading from an older version.
+3. Hover over the **3D Viewport**, press **`N`**, open the **ZZZ Toon** tab, and choose **English** (saved globally in Add-on Preferences). Click the gear icon (⚙) in the top-right corner to configure wheel zoom, default open behavior, and the FP16 EXR mip cache folder.
 
-Try **Remielle** below. For Velina or Vivian, follow the same steps with that character’s files.
+---
 
-1. Set **Character** to **Remielle**. If you open her [starter scene](../examples), her name is already selected.
-2. Under **FBX**, pick her `.fbx` model. Under **Idle**, pick the idle move that belongs to it.
-3. Open **Face and eyes**, **Hair**, **Outfit**, **Weapon and wings** and **MatCap** as shown for the outfit. Fill the main image boxes with the files named there. For example, `Remielle_Face_D.png` gives her face its base color. You can leave the background empty. The add-on makes a scrolling one.
-4. Set **Output** to a folder where you can save your work. Click **Build and open outfit preview**. When it finishes, Blender opens a new `.blend` project.
-5. Click **Enter fullscreen preview**. Hold the left mouse button and drag sideways to turn the character. Drag up or down to change the height of the view. Scroll up to zoom in or down to zoom out. Press **Esc** to return.
+## Step 2: Auto-fill files and build
 
-To save a video, choose **Render → Render Animation** in the new project. If you get stuck choosing a file, use the table in the guide. [Which file goes where?](inputs.en.md)
+Using **Remielle** as an example (substitute Velina or Vivian’s files as needed):
 
-## Find the part of a model that uses a material
+1. Under **Build outfit preview → Character**, select **Remielle** (already selected in the [starter `.blend`](../examples)).
+2. Click **Auto-fill from folder…** and choose the folder containing your character files. The add-on recursively matches the FBX, idle `.anim`, and base textures, safely skipping ambiguous duplicates.
+3. Confirm green checkmarks across **Required base textures** and the readiness badge above the build button (e.g. `Base inputs ready (26/26)`). Leave **Advanced / Reference overrides** collapsed for your first build.
+4. *(Optional)* Set **Output folder**, **Overwrite previous file**, or **Open in new window**. By default, the built project opens right in the current window (if you have unsaved edits in an unrelated `.blend`, the add-on keeps your file safe and shows an Open button instead).
+5. Click **Build and open preview**. The sidebar shows live build stage + elapsed seconds and a **Cancel (×)** button.
 
-A **material slot** tells Blender which faces of the model share a look. A parasol can have one slot for the canopy and another for the handle.
+---
 
-Choose **Generic**, pick the main FBX and click **Read FBX slots**. Under **All model slots**, click the magnifier on a row. The matching faces light up. Click **Clear highlight** to return to your view.
+## Step 3: Preview, fullscreen hotkeys & showcase controls
 
-Generic uses shading shared by four tested outfits. It covers the face, eyes, brows and lashes, hair, and two body groups. The list also shows extra parts and effects. The guide uses Vivian and Remielle to explain messages like “Missing” and “Inactive in draw”. [How to read the results](inputs.en.md#how-to-read-the-results)
+When a generated preview scene is open, the sidebar automatically enters **preview-first layout** (**Preview & Camera** open, **Rebuild** collapsed):
 
-When you want to inspect another model, see [what Generic can cover](generic-scope.en.md).
+- **Viewport mode (`Fast viewport` / `Reference`):** Defaults to **Fast viewport** (disables viewport `ZZZ_SkinSmooth` and defers CPU hair-shadow raster while playing/scrubbing). Switch to **Reference** for exact per-frame viewport parity. **`F12` still/animation renders always use full reference accuracy.**
+- **Showcase strip:**
+  - **BG:** Toggle `Scroll` (animated artwork), `Solid` (custom color swatch), or `Alpha` (transparent PNG backdrop preserving bloom).
+  - **Bloom / Outlines:** Instant reversible toggles for inspection.
+  - **Render still (F12):** Renders the current frame at full accuracy (`Alt+S` to save from the render window). For video, use **Render → Render Animation**.
+- **Fullscreen preview hotkeys** (a bottom-left HUD hint bar fades out automatically after 4 seconds):
+
+| Input | Action |
+| :--- | :--- |
+| **LMB Drag (left/right, up/down)** | Turn character / adjust camera height |
+| **Mouse Wheel** | Smooth full-body ↔ close-up zoom |
+| **`Space`** | Pause / resume idle animation |
+| **`R`** | Reset yaw, height and zoom |
+| **`1` / `2`** | Jump to full body / close-up |
+| **`H`** | Pin or hide the HUD help bar |
+| **`Esc`** | Exit fullscreen preview |
+
+> Want standard camera-frame scrolling instead of zoom? Click the ⚙ button in the panel header and uncheck **Wheel zoom in camera view**.
+
+---
+
+## Just locating where a material sits on the mesh?
+
+1. Select **Generic**, pick the main FBX, and click **Read FBX slots** (runs asynchronously in the background with a Cancel button).
+2. In **Material slots**, filter by **All / Issues / Shared / Outside** or search by name.
+3. Click the magnifier icon beside any slot to highlight those polygons in orange wireframe in 3D. Click **Clear highlight** when done.
+
+![The magnifier highlights the faces on Vivian that belong to the selected slot](media/generic-slot-inspector.jpg)
+
+Further reading: [File & material inspection guide](inputs.en.md) · [Generic scope & preset design](generic-scope.en.md) · [Illustrated shading guide](shading.en.md).

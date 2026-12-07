@@ -1,0 +1,22 @@
+schema_version = "1.0.0"
+
+id = "zzz_toon"
+version = "0.53.0"
+name = "ZZZ Toon"
+tagline = "ZZZ outfit preview shading & slot inspector for Blender EEVEE"
+maintainer = "Gartchen"
+type = "add-on"
+
+website = "https://github.com/Gartchen/Blender_ZZZToonShading"
+tags = ["Material", "Render", "3D View"]
+
+blender_version_min = "5.3.0"
+
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+platforms = ["windows-x64"]
+
+[permissions]
+files = "Load character assets and save preview scenes and mip caches"

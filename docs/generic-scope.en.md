@@ -44,3 +44,10 @@ Character selection is how the add-on exposes its validated outfits. **Inspectin
 Counts refer to mesh/slot assignments in each FBX. If two meshes use the same material, each assignment is counted. A shared surface can also contain an extra effect. These counts describe inspection coverage. Appearance is assessed separately with camera-matched renders. The first three outfits also have dedicated presets. Miyabi is a Generic validation case.
 
 See the [shared part and channel definitions](../zzz_toon/common_parts.py), [capture matching](../zzz_toon/generic_capture.py), [slot evidence and location](../zzz_toon/slot_inspector.py) and [dedicated outfit data](../zzz_toon/wardrobe_data).
+
+## Contributing a new outfit preset
+
+1. **Audit via Generic first:** Run the outfit’s FBX, textures, idle `.anim`, and (if available) native Material JSONs + a matching `FrameAnalysis` capture through the Material Slot Inspector, checking the **Issues** and **Outside** filters.
+2. **Identify missing shader operations:** If only bindings, lighting, or numeric values differ, reuse existing shaders. If a draw uses an unsupported effect (e.g. extra overlay blending or separate back-face UVs), verify its inputs and add the operation first.
+3. **Submit asset-free JSON definitions only:** Follow existing presets under `zzz_toon/wardrobe_data/<Outfit>/` and `zzz_toon/preview_data/<Outfit>/preview.json`. Never commit copyrighted `.fbx`, textures, `.anim`, captures, or `.npz` dumps.
+4. **Verify before opening a PR:** Run `ruff check`, `blender --command extension validate zzz_toon`, and `tools/package.py`, and include side-by-side comparison screenshots (see [CONTRIBUTING.md](../CONTRIBUTING.md)).

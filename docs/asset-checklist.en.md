@@ -2,7 +2,9 @@
 
 [简体中文](asset-checklist.zh-CN.md) · [Project overview](../README.md) · [Installation and setup](quickstart.en.md)
 
-Choose a name under **ZZZ Toon → Character**. **For your first preview, collect the base files. To match the inputs used for the project comparisons, check the reference extras as well.** Each line corresponds to one input field. The names are from the tested builds. You can select a renamed file manually if its contents match the outfit.
+Choose a name under **ZZZ Toon → Character** and click **Auto-fill from folder…** to match the filenames below automatically. **For your first preview, collect the base files first. To match the inputs used for the project comparisons, check the reference extras as well.** Each line corresponds to one input field; you can also pick a renamed file manually if its contents match the outfit.
+
+![Base inputs only (top) compared against full local reference files (bottom)](media/fresh-install.jpg)
 
 To tick off files as you find them, copy this page into your own Markdown notes. Different outfits can have files named `uv.fbx` or `lut.exr`. Choose the copy that belongs to your outfit.
 

@@ -1,0 +1,27 @@
+name: Feature or Preset Request
+description: Suggest a UI/workflow improvement or discuss supporting a new outfit
+title: "[Request]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Note: Please read [Generic scope and preset design](../../docs/generic-scope.en.md) before requesting a dedicated outfit preset, and do **not** upload copyrighted game assets.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - UI / Workflow improvement
+        - Performance optimization
+        - Shading / Compositor feature
+        - New outfit preset discussion
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Description & motivation
+      description: Explain the use case, what you tried (including Generic inspector findings if applicable), and what success looks like.
+    validations:
+      required: true

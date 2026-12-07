@@ -1,77 +1,174 @@
-# ZZZ Toon · Outfit preview rendering for Blender
+<div align="center">
 
-[简体中文](README.zh-CN.md) · [Download v0.52.1](https://github.com/Gartchen/Blender_ZZZToonShading/releases/download/v0.52.1/zzz_toon-0.52.1.zip) · [Installation and first preview](docs/quickstart.en.md) · [Generic mode and its limits](docs/generic-scope.en.md) · [Asset checklist by outfit](docs/asset-checklist.en.md)
+# ZZZ Toon
 
-ZZZ Toon is a character-rendering add-on for **Blender EEVEE**. It reconstructs the *Zenless Zone Zero* **outfit preview** from a user-supplied model, textures and idle animation. The result is an editable Blender scene with a character, scrolling background and continuous full-body to close-up framing. The outfit-selection UI is omitted so the scene can be used for material inspection, comparison with the game and rendered character showcases.
+**Outfit preview rendering & material slot inspector for *Zenless Zone Zero* in Blender EEVEE**
 
-**For a first preview, choose the tested outfit for Remielle, Velina or Vivian.** The quick start covers installation, file selection, playback and export. [Build your first scene](docs/quickstart.en.md)
+[![Blender](https://img.shields.io/badge/Blender-5.3%2B-E87D0D?logo=blender&logoColor=white)](https://www.blender.org/)
+[![Release](https://img.shields.io/github/v/release/Gartchen/Blender_ZZZToonShading?label=Release&color=2ea44f)](https://github.com/Gartchen/Blender_ZZZToonShading/releases/latest)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20x64-0078D6)](#compatibility--validation)
+[![License](https://img.shields.io/badge/License-GPL--3.0--or--later-blue)](LICENSE)
 
-**v0.52.1** applies bone corrections when building a preview with a matching idle. They improve Remielle’s sleeves and wings, Velina’s bow ribbons, and Vivian’s sleeves, back hair and parasol attachments. Rebuild the preview with your original files after updating to see the changes.
+[**简体中文**](README.zh-CN.md) · [**Download Latest Release**](https://github.com/Gartchen/Blender_ZZZToonShading/releases/latest) · [**5-Min Quickstart**](docs/quickstart.en.md) · [**Asset Checklists**](docs/asset-checklist.en.md) · [**Changelog**](CHANGELOG.md)
+
+<br>
+
+![Remielle, Velina and Vivian — Game GPU Capture vs Blender 5.3 EEVEE close-ups](docs/media/hero-banner.jpg)
+
+</div>
+
+> **What it does:** Supply a character FBX, game textures and idle animation — **ZZZ Toon** builds an editable Blender `.blend` scene replicating *Zenless Zone Zero*’s outfit preview page (shading, outlines, rim light, bloom, hair/eye depth layering, scrolling backdrop and smooth full-body ↔ close-up framing) with no game UI clutter.
+
+---
+
+## Highlights
+
+- **Reference-grade EEVEE shading** — Reconstructs body/hair `D/N/M/A` + material-ID shadow ramps, MatCaps, face SDF lightmaps, native eye LUTs, translucent fringe layering, outlines and dynamic bloom.
+- **Fast interactive viewport + bit-exact F12 renders** — Switch between **Fast viewport** (disables viewport `ZZZ_SkinSmooth` subdivision and defers CPU hair-shadow raster while scrubbing/playing — up to **9–21× faster** playback) and **Reference** mode (up to **3–6.6× faster** synchronous updates via ROI/prefix-sum culling). Final renders (`F12`) always use full reference accuracy.
+- **One-click folder auto-fill** — Pick your asset directory to populate matching FBX, idle `.anim`, and all 23–24 base textures at once (ambiguous filenames are skipped safely).
+- **Non-blocking workflow & smaller `.blend` files** — Background FBX slot scanning and scene builds with live stage/elapsed progress and Cancel; opens/overwrites in the current window by default (new window optional); caches derived mip atlases externally as **FP16 ZIP-compressed OpenEXR** by content hash.
+- **Fullscreen turntable & showcase bar** — Drag to turn/adjust height, scroll to zoom, `Space` pause, `R` reset, `1/2` full/close-up, `H` toggle HUD, `Esc` exit. Built scenes also expose 1-click **Scroll / Solid / Transparent** background, **Bloom**, **Outlines** and **Render still** controls.
+- **Drag-and-drop Extensions install** — Ships a validated `blender_manifest.toml` for Blender 5.3+ drag-and-drop ZIP install alongside legacy *Install from Disk*.
+
+---
 
 ## Two workflows
 
-| Mode | Intended use | Inputs and result |
-| --- | --- | --- |
-| **Dedicated outfit presets** | Reproduce the tested outfits for Remielle, Velina and Vivian. | Choose the character and supply its matching model, textures and idle. The preset loads the outfit’s material bindings, lighting, camera range and look settings into a playable project. |
-| **Generic** | Inspect material assignments and preview shading shared by four reference outfits. Miyabi’s default outfit was tested through this mode. | An FBX alone is enough to list and locate every material slot. Textures and an idle allow a scene build. A native material table and a matching wardrobe capture can establish further bindings, draws and extra effects. |
+| Workflow | Characters / Scope | Visual preview | Inputs & output |
+| :--- | :--- | :---: | :--- |
+| **Dedicated outfit presets** | **Remielle**, **Velina**, **Vivian** (verified outfits; [starter `.blend`s](examples)) | <img src="docs/media/remielle-close.jpg" width="140" alt="Remielle preset"><br><sub>Remielle · Velina · Vivian</sub> | Auto-fill or pick model, textures & idle. Loads calibrated bindings, lighting, camera range, dynamics & attachment bone fixes. |
+| **Generic inspector** | Any *ZZZ* outfit FBX (verified with **Miyabi**’s default outfit + the 3 presets above) | <img src="docs/media/generic-slot-inspector.jpg" width="140" alt="Generic slot inspector"><br><sub>Orange 3D slot highlight</sub> | An FBX alone lists, filters and highlights every material slot in 3D. Add textures + idle to preview 6 shared parts; optional Material JSON & `FrameAnalysis` capture unlock draw-level evidence. |
 
-Both workflows share rendering code. The body shadow and reflection calculations can be reused across outfits. Bindings such as the UVs on the back of a parasol, eye lookup indices and draws for a separate accessory must be established for the relevant outfit. [Why a complete outfit preview needs a preset](docs/generic-scope.en.md)
+> Both workflows share the same core shading implementation. Outfit-specific bindings (back-face parasol UVs, eye LUT indices, independent accessories) still need per-outfit verification. [Read why full previews use presets →](docs/generic-scope.en.md)
 
-## From source assets to a Blender scene
+---
 
-| Stage | Implementation |
-| --- | --- |
-| Geometry and animation | Import the rigged, skinned FBX and bind the matching idle to the skeleton. Preserving mesh and material assignments, triangles, UVs and vertex colors helps map the game’s inputs to the right surfaces. |
-| Character shading | Reconstruct nodes for supported game shader operations and material tables. Body and hair use base color, normal and packed material maps. Material IDs select shadow and reflection settings. The face lightmap, eye lookup and brow/fringe coverage have distinct roles. |
-| Outlines and compositing | Where the implementation and inputs support them, apply outlines, rim lighting, transparency, character grading and Bloom. Composite the character and glow over a scrolling page, using either a generated background or a supplied tileable image. |
-| Playback and output | Build a separate `.blend` with editable materials, camera and animation. Fullscreen controls turn the character, adjust framing height and zoom. Blender can render stills or an animation from the same scene. |
+## Base inputs vs. full reference files
 
-**Three sources inform the reconstruction.** Original materials and meshes supply authored colors, texture references and surface data. Captures matched by geometry and UVs establish bindings and runtime constants for a specific draw. Recordings are used to judge the result at different distances and in motion. Some dedicated appearance settings are calibrated per outfit, and missing inputs can require approximations. For example, missing back-face UVs can change the pattern on a parasol even when its base color texture is correct.
+Only have a regular **FBX + textures + `.anim`** (without optional local `.npz` / `.exr` reference overrides)? The add-on generates linear mip chains, background scrolling artwork and approximate grading automatically:
 
-## Assets, compatibility and validation
+![Base inputs only (top) compared against full local reference files (bottom) for Remielle, Velina and Vivian](docs/media/fresh-install.jpg)
 
-- **Environment.** v0.52.1 was tested on Windows with Blender 5.3.0. The installer contains the add-on, presets and resources for the generated background. Users supply character models, game textures, animation and any optional frame captures.
-- **Formats.** Use an FBX model and a matching Unity text `.anim` or supported AnimationClip JSON. Certain surfaces can take a matching multi-UV model, native material table or auxiliary file. Three [starter scenes](examples) have their character preset selected.
-- **Test coverage.** The four test FBXs contain 75 source material slots. Each slot was located before generation and after reopening the built project. Shading was assessed separately at capture-aligned cameras, with attention to face shadows, eyes, translucent fringe and body materials. The slot counts describe inspector coverage.
+- **Top row (`Base inputs`)**: FBX + idle + 23–24 base textures only (all optional slots left empty).
+- **Bottom row (`Full local inputs`)**: Same scenes with optional reference `uv.fbx`, `.npz` vertex tables, LUT `.exr` and authored mip atlases supplied. Check your files in the [Asset Checklist](docs/asset-checklist.en.md).
 
-## Documentation
-
-| Reader goal | Guide |
-| --- | --- |
-| Install the add-on and play an outfit idle | [First preview, step by step](docs/quickstart.en.md) |
-| Check your files against the tested set for each outfit | [Complete asset checklist for all three outfits](docs/asset-checklist.en.md) |
-| Select the right assets and understand an inspector message | [File and material inspection guide](docs/inputs.en.md) |
-| Understand the D/N/M/A maps, face shadows and metal highlights | [Illustrated shading guide](docs/shading.en.md) |
-| Decide what Generic can establish and what a new outfit needs | [Generic scope and preset design](docs/generic-scope.en.md) |
-
-The rendering implementation lives in [zzz_toon](zzz_toon). Outfit parameters and input definitions are in [wardrobe_data](zzz_toon/wardrobe_data).
+---
 
 ## Outfit gallery
 
-The close-ups compare the game and Blender. The wide shots include a frame from a game video so you can see the whole outfit. Each GIF shows the character turning in Blender. These examples use the full set of reference files for each outfit.
+Close-ups compare game GPU captures against matched Blender cameras; wide shots include a frame from game video; turntables show live rotation in Blender (rendered with full reference inputs).
 
-### Remielle
+<table>
+  <thead>
+    <tr>
+      <th>Outfit</th>
+      <th>Close-up (Game vs Blender)</th>
+      <th>Full outfit comparison</th>
+      <th>Turntable in Blender</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Remielle</b><br><sub>26 base / 53 full</sub></td>
+      <td><a href="docs/media/remielle-close.jpg"><img src="docs/media/remielle-close.jpg" width="290" alt="Remielle close-up comparison"></a></td>
+      <td><a href="docs/media/remielle-full.jpg"><img src="docs/media/remielle-full.jpg" width="290" alt="Remielle full outfit comparison"></a></td>
+      <td><a href="docs/media/remielle-turn.gif"><img src="docs/media/remielle-turn.gif" width="220" alt="Remielle turning in Blender"></a></td>
+    </tr>
+    <tr>
+      <td><b>Velina</b><br><sub>26 base / 57 full</sub></td>
+      <td><a href="docs/media/velina-close.jpg"><img src="docs/media/velina-close.jpg" width="290" alt="Velina close-up comparison"></a></td>
+      <td><a href="docs/media/velina-full.jpg"><img src="docs/media/velina-full.jpg" width="290" alt="Velina full outfit comparison"></a></td>
+      <td><a href="docs/media/velina-turn.gif"><img src="docs/media/velina-turn.gif" width="220" alt="Velina turning in Blender"></a></td>
+    </tr>
+    <tr>
+      <td><b>Vivian</b><br><sub>25 base / 43 full</sub></td>
+      <td><a href="docs/media/vivian-close.jpg"><img src="docs/media/vivian-close.jpg" width="290" alt="Vivian close-up comparison"></a></td>
+      <td><a href="docs/media/vivian-full.jpg"><img src="docs/media/vivian-full.jpg" width="290" alt="Vivian full outfit comparison"></a></td>
+      <td><a href="docs/media/vivian-turn.gif"><img src="docs/media/vivian-turn.gif" width="220" alt="Vivian turning in Blender"></a></td>
+    </tr>
+  </tbody>
+</table>
 
-![Remielle’s face and top in the game and in Blender](docs/media/remielle-close.jpg)
+---
 
-![Remielle’s full outfit](docs/media/remielle-full.jpg)
+## Quick install
 
-![Remielle turning in Blender](docs/media/remielle-turn.gif)
+1. Download the release ZIP from [Releases](https://github.com/Gartchen/Blender_ZZZToonShading/releases/latest) (do **not** unzip).
+2. In **Blender 5.3+**, drag the ZIP onto the Blender window (or go to **Edit → Preferences → Add-ons → Install from Disk…**) and enable **ZZZ Toon**.
+3. Hover the **3D Viewport**, press **`N`**, open the **ZZZ Toon** tab, pick your language, click **Auto-fill from folder…** and hit **Build and open preview**.
 
-### Velina
+![4-step quickstart workflow and fullscreen preview shortcuts](docs/media/quickstart-guide-en.jpg)
 
-![Velina’s face and hair in the game and in Blender](docs/media/velina-close.jpg)
+---
 
-![Velina’s full outfit](docs/media/velina-full.jpg)
+## Documentation
 
-![Velina turning in Blender](docs/media/velina-turn.gif)
+| Goal | Guide |
+| :--- | :--- |
+| Install, auto-fill assets, play & export your first character | [Installation & first preview (Quickstart)](docs/quickstart.en.md) |
+| Check exact filenames for Remielle, Velina & Vivian | [Complete asset checklist by outfit](docs/asset-checklist.en.md) |
+| Understand each input field & Generic inspector statuses | [File & material inspection guide](docs/inputs.en.md) |
+| Learn how `D/N/M/A`, face SDF, eye LUT & MatCap work | [Illustrated shading guide](docs/shading.en.md) |
+| Understand Generic limits or add a new outfit preset | [Generic scope & preset design](docs/generic-scope.en.md) |
+| Contribute code, bug reports or new outfit presets | [Contributing guide](CONTRIBUTING.md) |
 
-### Vivian
+---
 
-![Vivian’s face and hair in the game and in Blender](docs/media/vivian-close.jpg)
+## Pipeline overview
 
-![Vivian’s full outfit and parasol](docs/media/vivian-full.jpg)
+| Stage | What the add-on builds |
+| :--- | :--- |
+| **Geometry & animation** | Imports the rigged FBX preserving meshes, material slots, triangles, UVs and vertex colors; binds matching Unity text `.anim` or AnimationClip JSON with verified attachment bone corrections. |
+| **Character shading** | Reconstructs EEVEE node trees from supported game shader operations and material tables (`D/N/M/A`, material IDs, MatCaps, face lightmap, eye lookup and fringe/brow depth masks). |
+| **Outlines & compositing** | Builds detached/modifier outlines, rim lighting, translucent cloth/eye layers, character LUT grading, dynamic Bloom and a scrolling page composite (or solid/transparent backdrop). |
+| **Playback & export** | Saves an independent editable `.blend` with native fullscreen preview (`Space`/`R`/`1`/`2`/`H`/`Esc`), Fast/Reference viewport toggle, and standard Blender still/animation rendering. |
 
-![Vivian turning in Blender](docs/media/vivian-turn.gif)
+---
 
-This is an independent Blender project. Game artwork and reference imagery belong to the creators of *Zenless Zone Zero*. The project draws on the community work in [HoyoToon](https://github.com/Hoyotoon/HoyoToon).
+## Compatibility & validation
+
+- **Environment:** Tested on **Windows x64** with **Blender 5.3.0 (EEVEE)**. The ZIP bundles add-on code, outfit presets and generated background assets — **no game models, textures or animations are included**.
+- **Formats:** Rigged `.fbx` model, Unity text `.anim` or supported AnimationClip `.json`, standard image textures (`.png`/`.tga`/`.dds`/`.exr`/…), optional multi-UV `.fbx`, native Material `.json` and `FrameAnalysis` folder.
+- **Test coverage:** 75 source material slots across 4 test FBXs checked before build and after reopening; pixel-regression verified against matched capture cameras and `qa2` references (0 differing channels across 18/18 reference renders after the Phase 1/2 optimizations).
+- **Source layout:** Shading & runtime live in [`zzz_toon/`](zzz_toon); outfit parameters & slot tables live in [`zzz_toon/wardrobe_data/`](zzz_toon/wardrobe_data).
+
+---
+
+## FAQ
+
+<details>
+<summary><b>Where do I get character models, textures and animations?</b></summary>
+
+This repository does **not** distribute or link to copyrighted game assets. You must supply your own legitimately exported files matching the structures listed in the [Asset Checklist](docs/asset-checklist.en.md).
+</details>
+
+<details>
+<summary><b>Why is Blender 5.3 required? What about macOS / Linux?</b></summary>
+
+The compositor node API (`compositing_node_group`), EEVEE Next AOV/pass layout and fullscreen GPU offscreen paths were developed and tested on **Windows with Blender 5.3.0**. Older Blender 4.x builds have incompatible compositor/EEVEE internals. macOS/Linux are currently untested (native fullscreen detection gracefully skips the Win32 helper on non-Windows OSes).
+</details>
+
+<details>
+<summary><b>Viewport playback feels slow — how do I speed it up?</b></summary>
+
+Keep the viewport switch on **Fast viewport** (default). If you opened an older `.blend` where `ZZZ_SkinSmooth` is still enabled in the viewport, click **Disable viewport skin smooth** in the sidebar. For smooth 60 FPS turntable viewing, click **Enter fullscreen preview**. Final renders (`F12`) always use full reference quality.
+</details>
+
+<details>
+<summary><b>The scroll wheel changes zoom instead of scaling the camera frame.</b></summary>
+
+Click the gear icon (⚙) in the top-right corner of the **ZZZ Toon** panel to open Add-on Preferences and uncheck **Wheel zoom in camera view**.
+</details>
+
+<details>
+<summary><b>Where are derived mip atlases stored, and how do I share a single self-contained <code>.blend</code>?</b></summary>
+
+By default derived mip chains are cached externally as compact **FP16 ZIP OpenEXR** files (`zzz_mip_*.exr`) inside Blender’s user data folder (`ZZZ Mip Cache`, configurable and safely clearable in Add-on Preferences — cleared atlases regenerate automatically on reopen while original source textures remain available). Enabling **Pack derived mips into `.blend`** embeds *only* those generated mip atlases (source textures stay external). To share a truly self-contained single `.blend` with another machine, run Blender’s **File → External Data → Pack Resources**.
+</details>
+
+---
+
+## License & acknowledgements
+
+Add-on source code is licensed under **[GNU GPL-3.0-or-later](LICENSE)**.  
+This is an independent community project. *Zenless Zone Zero* game artwork, characters and reference imagery belong to their respective owners (HoYoverse / miHoYo). Draws inspiration from the community work in [HoyoToon](https://github.com/Hoyotoon/HoyoToon).

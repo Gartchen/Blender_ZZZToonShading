@@ -44,3 +44,10 @@
 这里按 FBX 中的网格和槽位计数。同一种材质被两个网格引用，会分别计数；一个共用表面槽也可能含有交集外效果。这些数值用于说明检查器覆盖了哪些部件，画面还原程度则要看同机位渲染对照。前三套另有专用预设，星见雅用于验证通用入口。
 
 实现可查阅[共用部件与通道](../zzz_toon/common_parts.py)、[抓帧匹配](../zzz_toon/generic_capture.py)、[逐槽证据与定位](../zzz_toon/slot_inspector.py)及[专用服装配置](../zzz_toon/wardrobe_data)。
+
+## 如何为新服装贡献专用预设
+
+1. **先用通用入口排查**：填入 FBX、贴图、待机 `.anim`，以及可选的原始材质 JSON 和同机位 `FrameAnalysis` 目录，使用材质槽检查器按「问题 / 交集外」核对每个槽位。
+2. **确认是否缺少着色操作**：如果仅参数、分组或灯光不同，直接复用现有着色代码；若包含尚未支持的绘制效果（如特殊叠色、双面独立 UV、独立配件），需先核对输入并补充对应实现。
+3. **只提交不含版权资产的配置 JSON**：参照现有角色在 `zzz_toon/wardrobe_data/<服装名>/` 与 `zzz_toon/preview_data/<服装名>/preview.json` 整理公开安全的配置（切勿上传 `.fbx`、游戏贴图、`.anim`、抓帧或 `.npz`）。
+4. **本地校验与提 PR**：运行 `ruff check`、`blender --command extension validate zzz_toon` 与 `tools/package.py` 打包检查，并附上同机位对比截图（完整流程见 [CONTRIBUTING.md](../CONTRIBUTING.md)）。
